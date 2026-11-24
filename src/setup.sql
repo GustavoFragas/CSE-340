@@ -30,6 +30,12 @@ VALUES
     'A volunteer coordination group supporting local charities and service initiatives.',
     'hello@unityserve.org',
     'unityserve-logo.png'
+),
+(
+    'W04 Updated Test 20261120-01',
+    'Organization updated to verify Week Four editing, validation, real database storage, and flash messages.',
+    'w04-updated-test@example.com',
+    'placeholder-logo.png'
 );
 
 
@@ -51,7 +57,7 @@ INSERT INTO project (organization_id, title, description, location, date)
 VALUES
 -- BrightFuture Builders (5 projetos)
 (1, 'Community Center Renovation',
- 'Renovate a local community center.',
+ 'Renovate a local community center',
  'Rexburg, Idaho', '2026-12-10'),
 
 (1, 'School Playground Repair',
@@ -110,7 +116,12 @@ VALUES
 
 (3, 'Holiday Volunteer Outreach',
  'Support local charities during the holiday season.',
- 'Idaho Falls, Idaho', '2026-12-22');
+ 'Idaho Falls, Idaho', '2026-12-22'),
+
+-- Week 04 test project
+(4, 'W04 Service Project Test 20261120-01',
+ 'Service project created to verify Week Four project forms, organization selection, validation, and real database storage.',
+ 'Week Four Test Location', '2026-11-20');
 
 CREATE TABLE category (
     category_id SERIAL PRIMARY KEY,
@@ -128,7 +139,8 @@ VALUES
     ('Environmental'),
     ('Educational'),
     ('Community Service'),
-    ('Health and Wellness')
+    ('Health and Wellness'),
+    ('W04 Updated Category Test 20261122-01')
 ;
 
 -- ========================================
@@ -150,6 +162,7 @@ VALUES
     (4, 2),
     (6, 2),
     (7, 2),
+    (16, 2),
 
     -- Community Service
     (1, 3),
