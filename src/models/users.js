@@ -23,6 +23,18 @@ const createUser = async (name, email, passwordHash) => {
     return result.rows.length > 0 ? result.rows[0].user_id : null;
 };
 
+const getAllUsers = async () => {
+    const query = `
+        SELECT u.name, u.email, r.role_name
+        FROM users u
+        LEFT JOIN roles r ON u.role_id = r.role_id
+        ORDER BY u.name, u.email
+    `;
+    const result = await db.query(query);
+
+    return result.rows;
+};
+
 const findUserByEmail = async (email) => {
     const query = `
         SELECT u.user_id, u.name, u.email, u.password_hash, r.role_name
@@ -50,4 +62,4 @@ const authenticateUser = async (email, password) => {
     return authenticatedUser;
 };
 
-export { createUser, authenticateUser };
+export { createUser, authenticateUser, getAllUsers };

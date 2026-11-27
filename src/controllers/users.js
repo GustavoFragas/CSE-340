@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt';
 import { body, validationResult } from 'express-validator';
-import { createUser, authenticateUser } from '../models/users.js';
+import { createUser, authenticateUser, getAllUsers } from '../models/users.js';
 
 const userRegistrationValidation = [
     body('name')
@@ -105,7 +105,7 @@ const processLogout = (req, res, next) => {
 
 const requireLogin = (req, res, next) => {
     if (!req.session?.user) {
-        req.flash('error', 'Please log in to access your dashboard.');
+        req.flash('error', 'Please log in to access this page.');
         return res.redirect('/login');
     }
 
@@ -118,14 +118,20 @@ const showDashboard = (req, res) => {
     res.render('dashboard', { title: 'Dashboard', name, email });
 };
 
-const requireRole = (role) => (req, res, next) => {
+const showUsersPage = async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const users = await getAllUsers();
+    res.render('users', { title: 'Users', users });
+};
+
+const requireRole = (role, redirectTo = '/') => (req, res, next) => {
     const userRole = req.session?.user?.role_name;
     if (userRole && userRole === role) {
         return next();
     }
 
     req.flash('error', 'Access denied. Please log in with an account that has the required role or contact an administrator.');
-    return res.redirect('/');
+    return res.redirect(redirectTo);
 };
 
-export { showUserRegistrationForm, processUserRegistrationForm, userRegistrationValidation, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard, requireRole };
+export { showUserRegistrationForm, processUserRegistrationForm, userRegistrationValidation, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard, showUsersPage, requireRole };
