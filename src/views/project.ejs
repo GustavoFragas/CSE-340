@@ -14,6 +14,21 @@
             <li><a href="/category/<%= category.category_id %>"><%= category.name %></a></li>
         <% }); %>
     </ul>
+    <% if (user) { %>
+        <section aria-labelledby="volunteer-heading">
+            <h3 id="volunteer-heading">Volunteer</h3>
+            <% if (volunteering) { %>
+                <p role="status">You are volunteering for this project.</p>
+                <form action="/project/<%= project.project_id %>/withdraw" method="post">
+                    <button type="submit">Remove me from this project</button>
+                </form>
+            <% } else { %>
+                <form action="/project/<%= project.project_id %>/volunteer" method="post">
+                    <button type="submit">Volunteer for this project</button>
+                </form>
+            <% } %>
+        </section>
+    <% } %>
     <% if (user && user.role_name === 'admin') { %>
         <p><a href="/edit-project/<%= project.project_id %>">Edit Project</a></p>
         <p><a href="/assign-categories/<%= project.project_id %>">Edit Categories</a></p>

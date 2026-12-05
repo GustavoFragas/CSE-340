@@ -8,6 +8,26 @@
     <% if (user && user.role_name === 'admin') { %>
         <p><a href="/users">View all users</a></p>
     <% } %>
+    <section aria-labelledby="volunteered-projects-heading">
+        <h2 id="volunteered-projects-heading">My Volunteered Projects</h2>
+        <% if (projects.length > 0) { %>
+            <ul>
+                <% projects.forEach(project => { %>
+                    <li>
+                        <h3><a href="/project/<%= project.project_id %>"><%= project.title %></a></h3>
+                        <p>Date: <%= new Date(project.date).toLocaleDateString('en-US', { timeZone: 'UTC' }) %></p>
+                        <p>Location: <%= project.location %></p>
+                        <form action="/project/<%= project.project_id %>/withdraw" method="post">
+                            <input type="hidden" name="returnTo" value="dashboard">
+                            <button type="submit" aria-label="Remove me from this project: <%= project.title %>">Remove me from this project</button>
+                        </form>
+                    </li>
+                <% }); %>
+            </ul>
+        <% } else { %>
+            <p>You have not volunteered for any projects yet. <a href="/projects">Find a project</a>.</p>
+        <% } %>
+    </section>
 </main>
 
 <%- include('partials/footer') %>

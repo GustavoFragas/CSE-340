@@ -1,6 +1,7 @@
 import { getUpcomingProjects, getProjectDetails, createProject, updateProject } from '../models/projects.js';
 import { getCategoriesByProjectId } from '../models/categories.js';
 import { getAllOrganizations } from '../models/organizations.js';
+import { addVolunteer, removeVolunteer, isVolunteering } from '../models/volunteers.js';
 import { body, validationResult } from 'express-validator';
 
 const projectValidation = [
@@ -35,6 +36,7 @@ const projectValidation = [
 ];
 
 const NUMBER_OF_UPCOMING_PROJECTS = 5;
+const isValidProjectId = (id) => /^[1-9]\d*$/.test(id) && Number(id) <= 2147483647;
 
 const showProjectsPage = async (req, res) => {
     const projects = await getUpcomingProjects(NUMBER_OF_UPCOMING_PROJECTS);
@@ -101,6 +103,9 @@ const processEditProjectForm = async (req, res) => {
 
 const showProjectDetailsPage = async (req, res) => {
     const projectId = req.params.id;
+    if (!isValidProjectId(projectId)) {
+        return res.status(404).render('errors/404', { title: 'Page Not Found' });
+    }
     const projectDetails = await getProjectDetails(projectId);
 
     if (!projectDetails) {
@@ -109,9 +114,37 @@ const showProjectDetailsPage = async (req, res) => {
     }
 
     const categories = await getCategoriesByProjectId(projectId);
+    const volunteering = req.session?.user
+        ? await isVolunteering(req.session.user.user_id, projectId)
+        : false;
     const title = 'Project Details';
-    res.render('project', { title, project: projectDetails, categories });
+    res.render('project', { title, project: projectDetails, categories, volunteering });
 };
 
+const processVolunteer = async (req, res) => {
+    const projectId = req.params.id;
+    if (!isValidProjectId(projectId) || !await getProjectDetails(projectId)) {
+        return res.status(404).render('errors/404', { title: 'Page Not Found' });
+    }
 
-export { showProjectsPage, showProjectDetailsPage, showNewProjectForm, processNewProjectForm, projectValidation, showEditProjectForm, processEditProjectForm };
+    const added = await addVolunteer(req.session.user.user_id, projectId);
+    req.flash(added ? 'success' : 'info', added
+        ? 'You have volunteered for this project!'
+        : 'You are already volunteering for this project.');
+    res.redirect(`/project/${projectId}`);
+};
+
+const processWithdraw = async (req, res) => {
+    const projectId = req.params.id;
+    if (!isValidProjectId(projectId) || !await getProjectDetails(projectId)) {
+        return res.status(404).render('errors/404', { title: 'Page Not Found' });
+    }
+
+    const removed = await removeVolunteer(req.session.user.user_id, projectId);
+    req.flash(removed ? 'success' : 'info', removed
+        ? 'You have been removed from this project.'
+        : 'You are not volunteering for this project.');
+    res.redirect(req.body?.returnTo === 'dashboard' ? '/dashboard' : `/project/${projectId}`);
+};
+
+export { showProjectsPage, showProjectDetailsPage, showNewProjectForm, processNewProjectForm, projectValidation, showEditProjectForm, processEditProjectForm, processVolunteer, processWithdraw };
